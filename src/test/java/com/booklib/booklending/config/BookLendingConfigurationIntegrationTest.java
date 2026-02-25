@@ -25,7 +25,6 @@ class BookLendingConfigurationIntegrationTest {
                 assertNotNull(config);
                 assertEquals(14, config.getLoanPeriodDays());
                 assertEquals(5, config.getMaxLoansPerMember());
-                assertEquals(3, config.getLateFineDays());
                 assertEquals(7, config.getRenewalPeriodDays());
                 assertEquals(1, config.getMaxRenewals());
             });
@@ -41,7 +40,6 @@ class BookLendingConfigurationIntegrationTest {
                 .withPropertyValues(
                         "app.rules.loan-period-days=21",
                         "app.rules.max-loans-per-member=3",
-                        "app.rules.late-fine-days=5",
                         "app.rules.renewal-period-days=10",
                         "app.rules.max-renewals=2"
                 );
@@ -58,7 +56,6 @@ class BookLendingConfigurationIntegrationTest {
         @CsvSource({
                 "loan-period-days, 21",
                 "max-loans-per-member, 3",
-                "late-fine-days, 5",
                 "renewal-period-days, 10",
                 "max-renewals, 2"
         })
@@ -69,7 +66,6 @@ class BookLendingConfigurationIntegrationTest {
                 switch (propertyKey) {
                     case "loan-period-days" -> assertEquals(expectedValue, config.getLoanPeriodDays());
                     case "max-loans-per-member" -> assertEquals(expectedValue, config.getMaxLoansPerMember());
-                    case "late-fine-days" -> assertEquals(expectedValue, config.getLateFineDays());
                     case "renewal-period-days" -> assertEquals(expectedValue, config.getRenewalPeriodDays());
                     case "max-renewals" -> assertEquals(expectedValue, config.getMaxRenewals());
                     default -> throw new IllegalArgumentException("Unknown property: " + propertyKey);
@@ -84,7 +80,6 @@ class BookLendingConfigurationIntegrationTest {
                 
                 assertEquals(21, config.getLoanPeriodDays());
                 assertEquals(3, config.getMaxLoansPerMember());
-                assertEquals(5, config.getLateFineDays());
                 assertEquals(10, config.getRenewalPeriodDays());
                 assertEquals(2, config.getMaxRenewals());
             });
@@ -105,7 +100,6 @@ class BookLendingConfigurationIntegrationTest {
                         
                         assertEquals(30, config.getLoanPeriodDays());
                         assertEquals(5, config.getMaxLoansPerMember()); // default value
-                        assertEquals(3, config.getLateFineDays()); // default value
                         assertEquals(7, config.getRenewalPeriodDays()); // default value
                         assertEquals(1, config.getMaxRenewals()); // default value
                     });

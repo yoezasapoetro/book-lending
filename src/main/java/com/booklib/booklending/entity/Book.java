@@ -1,11 +1,21 @@
 package com.booklib.booklending.entity;
 
-import com.booklib.booklending.model.enumeration.BookStatus;
-import jakarta.persistence.*;
+import java.time.OffsetDateTime;
+
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.OffsetDateTime;
+import com.booklib.booklending.model.enumeration.BookStatus;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "books")
@@ -23,6 +33,9 @@ public class Book {
     
     @Column(unique = true, nullable = false, length = 20)
     private String isbn;
+    
+    @Column(name = "publication_year")
+    private Integer publicationYear;
     
     @Column(name = "total_copies", nullable = false)
     private Integer totalCopies;
@@ -51,10 +64,11 @@ public class Book {
     public Book() {
     }
     
-    public Book(String title, String author, String isbn, Integer totalCopies) {
+    public Book(String title, String author, String isbn, Integer publicationYear, Integer totalCopies) {
         this.title = title;
         this.author = author;
         this.isbn = isbn;
+        this.publicationYear = publicationYear;
         this.totalCopies = totalCopies;
         this.availableCopies = totalCopies;
         this.status = BookStatus.AVAILABLE;
@@ -90,6 +104,14 @@ public class Book {
     
     public void setIsbn(String isbn) {
         this.isbn = isbn;
+    }
+    
+    public Integer getPublicationYear() {
+        return publicationYear;
+    }
+    
+    public void setPublicationYear(Integer publicationYear) {
+        this.publicationYear = publicationYear;
     }
     
     public Integer getTotalCopies() {
