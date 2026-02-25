@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: sql/000-initialization.sql
+      relativeToChangelogFile: true
