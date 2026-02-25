@@ -66,19 +66,14 @@ public class MemberController {
                 Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
         
-        Page<MemberDetail> members;
-        // if (status != null && !status.isEmpty()) {
-        //     members = memberService.listMembersByStatus(MemberStatus.valueOf(status), pageable);
-        // } else {
-            members = memberService.listMembersDetail(pageable);
-        // }
+        Page<MemberDetail> members = memberService.listMembersDetail(pageable);
         
         return ResponseEntity.ok(members);
     }
     
     @PutMapping("/{id}")
     @Operation(summary = "Update member")
-    public ResponseEntity<MemberDetail> updateMember(@PathVariable Long id, @RequestBody MemberUpdate request) {
+    public ResponseEntity<MemberDetail> updateMember(@PathVariable Long id, @Valid @RequestBody MemberUpdate request) {
         MemberDetail updated = memberService.updateMember(id, request);
         return ResponseEntity.ok(updated);
     }

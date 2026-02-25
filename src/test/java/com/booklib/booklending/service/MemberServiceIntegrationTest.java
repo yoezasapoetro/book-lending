@@ -10,17 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.booklib.booklending.entity.Book;
 import com.booklib.booklending.entity.Loan;
@@ -35,26 +28,10 @@ import com.booklib.booklending.model.response.MemberDetail;
 import com.booklib.booklending.repository.BookRepository;
 import com.booklib.booklending.repository.LoanRepository;
 import com.booklib.booklending.repository.MemberRepository;
+import com.booklib.booklending.utils.IntegrationTest;
 
-@SpringBootTest
-@Testcontainers
-@ActiveProfiles("test")
-@Transactional
+@IntegrationTest
 class MemberServiceIntegrationTest {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
-
-    @DynamicPropertySource
-    static void configureProperties(org.springframework.test.context.DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-        registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
-    }
 
     @Autowired
     private MemberService memberService;
@@ -209,10 +186,12 @@ class MemberServiceIntegrationTest {
     void shouldThrowBusinessRuleException_WhenUpdatingWithExistingEmail() {
         // Given
         MemberCreate request1 = new MemberCreate("John Doe", "john.doe@example.com");
-        MemberCreate request2 = new MemberCreate("Jane Smith", "jane.smith@example.com");
         MemberDetail member1 = memberService.createMember(request1);
-        MemberDetail member2 = memberService.createMember(request2);
         
+        MemberCreate request2 = new MemberCreate("Jane Smith", "jane.smith@example.com");
+        memberService.createMember(request2);
+        
+        // Try to update member1 with member2's email
         MemberUpdate updateRequest = new MemberUpdate("John Updated", "jane.smith@example.com");
 
         // When & Then

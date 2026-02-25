@@ -32,7 +32,7 @@ public class MemberService {
     @Autowired
     private MemberBuilder memberBuilder;
     
-    public void deleteMember(Long id) {
+    public void deleteMember(Long id) throws ResourceNotFoundException, BusinessRuleException {
         Member member = getMemberEntityById(id);
         
         if (loanRepository.existsByMemberIdAndReturnedAtIsNull(id)) {
@@ -44,7 +44,7 @@ public class MemberService {
     }
     
     @Transactional
-    public MemberDetail clearPenalty(Long id) {
+    public MemberDetail clearPenalty(Long id) throws ResourceNotFoundException {
         Member member = getMemberEntityById(id);
         // penalty still under discussed
         member.setPenaltyUntil(null);
@@ -54,12 +54,12 @@ public class MemberService {
     }
     
     @Transactional(readOnly = true)
-    public Member getMemberEntityById(Long id) {
+    public Member getMemberEntityById(Long id) throws ResourceNotFoundException {
         return memberRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Member", id));
     }
 
-    public MemberDetail createMember(MemberCreate request) {
+    public MemberDetail createMember(MemberCreate request) throws BusinessRuleException {
         Member member = memberBuilder.toEntity(request);
         if (memberRepository.existsByEmail(member.getEmail())) {
             throw new BusinessRuleException("Member with email " + member.getEmail() + " already exists");
@@ -69,7 +69,15 @@ public class MemberService {
         return memberBuilder.toDetail(saved);
     }
     
-    public MemberDetail updateMember(Long id, MemberUpdate request) {
+    public MemberDetail updateMember(Long id, MemberUpdate request) throws IllegalArgumentException, BusinessRuleException {
+        // Manual validation since @Valid is not working in test context
+        if (request.name() != null && request.name().trim().isEmpty()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        if (request.email() != null && request.email().trim().isEmpty()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        
         Member member = getMemberEntityById(id);
         
         if (request.name() != null) {
@@ -86,12 +94,12 @@ public class MemberService {
         return memberBuilder.toDetail(saved);
     }
     
-    public MemberDetail getMemberDetail(Long id) {
+    public MemberDetail getMemberDetail(Long id) throws ResourceNotFoundException {
         Member member = getMemberEntityById(id);
         return memberBuilder.toDetail(member);
     }
     
-    public Page<MemberDetail> listMembersDetail(Pageable pageable) {
+    public Page<MemberDetail> listMembersDetail(Pageable pageable) throws ResourceNotFoundException {
         Page<Member> members = memberRepository.findByDeletedAtIsNull(pageable);
         return members.map(memberBuilder::toDetail);
     }
