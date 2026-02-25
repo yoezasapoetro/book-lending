@@ -72,7 +72,7 @@ CREATE INDEX idx_loans_returned ON loans(returned_at) WHERE returned_at IS NOT N
 --rollback DROP TABLE loans;
 
 --changeset you:003 context:init
-CREATE TABLE book_requests (
+CREATE TABLE member_book_requests (
     id BIGSERIAL PRIMARY KEY,
     member_id BIGINT NOT NULL,
     title VARCHAR(255) NOT NULL,
@@ -87,14 +87,14 @@ CREATE TABLE book_requests (
     CONSTRAINT fk_book_requests_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_book_requests_member ON book_requests(member_id);
-CREATE INDEX idx_book_requests_status ON book_requests(status);
---rollback DROP INDEX idx_book_requests_status;
---rollback DROP INDEX idx_book_requests_member;
---rollback DROP TABLE book_requests;
+CREATE INDEX idx_member_book_requests_member ON member_book_requests(member_id);
+CREATE INDEX idx_member_book_requests_status ON member_book_requests(status);
+--rollback DROP INDEX idx_member_book_requests_status;
+--rollback DROP INDEX idx_member_book_requests_member;
+--rollback DROP TABLE member_book_requests;
 
 --changeset you:004 context:init
-CREATE TABLE fine_logs (
+CREATE TABLE loan_overdue_fines (
     id BIGSERIAL PRIMARY KEY,
     member_id BIGINT NOT NULL,
     loan_id BIGINT NOT NULL,
@@ -106,11 +106,11 @@ CREATE TABLE fine_logs (
     CONSTRAINT fk_fine_logs_loan FOREIGN KEY (loan_id) REFERENCES loans(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_fine_logs_member ON fine_logs(member_id);
-CREATE INDEX idx_fine_logs_loan ON fine_logs(loan_id);
+CREATE INDEX idx_fine_logs_member ON loan_overdue_fines(member_id);
+CREATE INDEX idx_fine_logs_loan ON loan_overdue_fines(loan_id);
 --rollback DROP INDEX idx_fine_logs_loan;
 --rollback DROP INDEX idx_fine_logs_member;
---rollback DROP TABLE fine_logs;
+--rollback DROP TABLE loan_overdue_fines;
 
 --changeset you:005 context:init
 CREATE TABLE idempotency_keys (

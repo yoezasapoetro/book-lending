@@ -35,9 +35,7 @@ public class ApiKeyFilter extends OncePerRequestFilter {
             return;
         }
         
-        // TODO: Re-enable when apiKeys is properly configured
-        // String role = config.getApiKeys().get(apiKey);
-        String role = "ADMIN"; // Temporary fix for testing
+        String role = config.getApiKeys().get(apiKey);
         
         if (role == null) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid API key");

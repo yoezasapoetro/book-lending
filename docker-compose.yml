@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: booklending-postgres
+    environment:
+      POSTGRES_DB: booklending
+      POSTGRES_USER: booklending
+      POSTGRES_PASSWORD: booklending
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - booklending-network
+
+  # Spring Boot Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booklending-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/booklending
+      SPRING_DATASOURCE_USERNAME: booklending
+      SPRING_DATASOURCE_PASSWORD: booklending
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_LIQUIBASE_ENABLED: true
+    depends_on:
+      - postgres
+    networks:
+      - booklending-network
+
+volumes:
+  postgres_data:
+
+networks:
+  booklending-network:
+    driver: bridge
